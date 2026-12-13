@@ -1,13 +1,13 @@
-import { moment } from "obsidian";
+import { getLanguage, moment } from "obsidian";
 import type { StylusAction } from "./types";
 
 export type Locale = "zh" | "en";
 
 export function getLocale(): Locale {
-  const saved = window.localStorage?.getItem("language") ?? "";
+  const obsLang = typeof getLanguage === "function" ? getLanguage() : "";
   const mom = typeof moment?.locale === "function" ? moment.locale() : "";
   const nav = navigator?.language ?? "";
-  const raw = (saved || mom || nav).toLowerCase();
+  const raw = (obsLang || mom || nav).toLowerCase();
   return raw.startsWith("zh") ? "zh" : "en";
 }
 

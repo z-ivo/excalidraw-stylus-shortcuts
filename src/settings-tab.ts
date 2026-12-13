@@ -1,9 +1,18 @@
-import { App, Notice, PluginSettingTab, Setting, setIcon } from "obsidian";
+import {
+  App,
+  Notice,
+  PluginSettingTab,
+  Setting,
+  SettingDefinitionItem,
+  SettingGroupItem,
+  setIcon
+} from "obsidian";
 import { t } from "./i18n";
 import type ExcalidrawStylusPlugin from "./main";
 import {
   KeyBindingItem,
   StylusAction,
+  StylusShortcutsSettings,
   getDefaultBindings,
   getDefaultColors
 } from "./types";
@@ -36,6 +45,7 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
   constructor(app: App, plugin: ExcalidrawStylusPlugin) {
     super(app, plugin);
     this.plugin = plugin;
+    this.icon = "pen-tool";
   }
 
   hide(): void {
@@ -44,243 +54,204 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
     super.hide();
   }
 
-  display(): void {
-    this.stopRecording();
-    this.stopInspector();
+  getControlValue(key: string): unknown {
+    return this.plugin.settings[key as keyof StylusShortcutsSettings];
+  }
 
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    (this.plugin.settings as unknown as Record<string, unknown>)[key] = value;
+    await this.plugin.saveSettings();
+  }
+
+  getSettingDefinitions(): SettingDefinitionItem[] {
     const msg = t();
-    const { containerEl } = this;
-    containerEl.empty();
-    containerEl.addClass("ess-settings");
 
-    // ===== Header =====
-    const header = containerEl.createDiv({ cls: "ess-header" });
-    header.createEl("div", { text: msg.headerTitle, cls: "ess-header-title" });
-    header.createEl("div", { text: msg.headerSub, cls: "ess-header-sub" });
-
-    // ===== General Switches =====
-    this.renderSectionTitle(containerEl, msg.secGeneral);
-    const generalGroup = containerEl.createDiv({ cls: "ess-card-group" });
-
-    this.addGroupedToggle(
-      generalGroup,
-      msg.enableName,
-      msg.enableDesc,
-      this.plugin.settings.enabled,
-      async (v) => {
-        this.plugin.settings.enabled = v;
-        await this.plugin.saveSettings();
+    const bindingItems: SettingGroupItem[] = this.plugin.settings.bindings.map((binding, index) => ({
+      id: `binding-${binding.id}`,
+      name: binding.label || `${msg.keyFallbackPrefix} #${index + 1}`,
+      desc: binding.key || binding.code || msg.unboundKey,
+      aliases: ["stylus", "button", "shortcut", binding.key, binding.code].filter(Boolean),
+      render: (setting: Setting) => {
+        this.renderBindingRow(setting, binding, index);
       }
-    );
+    }));
 
-    this.addGroupedToggle(
-      generalGroup,
-      msg.hudName,
-      msg.hudDesc,
-      this.plugin.settings.showCanvasHud,
-      async (v) => {
-        this.plugin.settings.showCanvasHud = v;
-        await this.plugin.saveSettings();
+    const colorItems: SettingGroupItem[] = this.plugin.settings.colors.map((preset, idx) => ({
+      id: `color-${idx}-${preset.hex}`,
+      name: preset.name || preset.hex,
+      desc: preset.hex,
+      aliases: ["color", "stroke", "palette", preset.hex],
+      render: (setting: Setting) => {
+        this.renderColorRow(setting, preset, idx);
       }
-    );
+    }));
 
-    this.addGroupedToggle(
-      generalGroup,
-      msg.colorBackToPenName,
-      msg.colorBackToPenDesc,
-      this.plugin.settings.switchToPenOnColorChange,
-      async (v) => {
-        this.plugin.settings.switchToPenOnColorChange = v;
-        await this.plugin.saveSettings();
+    return [
+      {
+        type: "group",
+        id: "general",
+        heading: msg.secGeneral,
+        cls: "ess-native-group",
+        items: [
+          {
+            name: msg.enableName,
+            desc: msg.enableDesc,
+            aliases: ["stylus", "enable", "side button", "xiaomi"],
+            control: {
+              type: "toggle",
+              key: "enabled",
+              defaultValue: true
+            }
+          },
+          {
+            name: msg.hudName,
+            desc: msg.hudDesc,
+            aliases: ["hud", "toast", "indicator"],
+            control: {
+              type: "toggle",
+              key: "showCanvasHud",
+              defaultValue: true
+            }
+          },
+          {
+            name: msg.colorBackToPenName,
+            desc: msg.colorBackToPenDesc,
+            aliases: ["eraser", "pen", "color"],
+            control: {
+              type: "toggle",
+              key: "switchToPenOnColorChange",
+              defaultValue: true
+            }
+          }
+        ]
+      },
+      {
+        type: "group",
+        id: "bindings",
+        heading: msg.secBindings,
+        cls: "ess-native-group ess-bindings-group",
+        extraButtons: [
+          (btn) =>
+            btn
+              .setIcon("plus")
+              .setTooltip(msg.addBinding)
+              .onClick(() => {
+                this.plugin.settings.bindings.push({
+                  id: `btn-${Date.now()}`,
+                  label: `${msg.customKeyPrefix} ${this.plugin.settings.bindings.length + 1}`,
+                  key: "",
+                  code: "",
+                  action: "undo",
+                  enabled: true
+                });
+                void this.persistAndRefresh();
+              }),
+          (btn) =>
+            btn
+              .setIcon("rotate-ccw")
+              .setTooltip(msg.resetBindings)
+              .onClick(() => {
+                this.plugin.settings.bindings = getDefaultBindings();
+                new Notice(msg.resetBindingsNotice);
+                void this.persistAndRefresh();
+              })
+        ],
+        items: bindingItems
+      },
+      {
+        type: "group",
+        id: "colors",
+        heading: msg.secColors,
+        cls: "ess-native-group ess-colors-group",
+        extraButtons: [
+          (btn) =>
+            btn
+              .setIcon("plus")
+              .setTooltip(msg.addColor)
+              .onClick(() => {
+                this.plugin.settings.colors.push({
+                  name: msg.defaultNewColorName,
+                  hex: "#9c36b5"
+                });
+                void this.persistAndRefresh();
+              }),
+          (btn) =>
+            btn
+              .setIcon("rotate-ccw")
+              .setTooltip(msg.resetColors)
+              .onClick(() => {
+                this.plugin.settings.colors = getDefaultColors();
+                new Notice(msg.resetColorsNotice);
+                void this.persistAndRefresh();
+              })
+        ],
+        items: colorItems
+      },
+      {
+        type: "group",
+        id: "advanced",
+        heading: msg.secAdvanced,
+        cls: "ess-native-group",
+        items: [
+          {
+            name: msg.oneshotDelayName,
+            desc: msg.oneshotDelayDesc,
+            aliases: ["oneshot", "eraser", "delay"],
+            control: {
+              type: "slider",
+              key: "oneshotReturnDelayMs",
+              min: 0,
+              max: 1500,
+              step: 100,
+              defaultValue: 0,
+              displayFormat: (value: number) => `${value} ms`
+            }
+          },
+          {
+            name: msg.debounceName,
+            desc: msg.debounceDesc,
+            aliases: ["debounce", "cooldown"],
+            control: {
+              type: "slider",
+              key: "debounceMs",
+              min: 0,
+              max: 300,
+              step: 10,
+              defaultValue: 60,
+              displayFormat: (value: number) => `${value} ms`
+            }
+          },
+          {
+            id: "live-inspector",
+            name: msg.inspectorName,
+            desc: msg.inspectorDesc,
+            aliases: ["inspector", "debug", "key event"],
+            render: (setting: Setting) => {
+              this.renderInspectorRow(setting);
+              return () => {
+                this.stopInspector();
+              };
+            }
+          }
+        ]
       }
-    );
-
-    // ===== Key Bindings =====
-    this.renderSectionTitle(containerEl, msg.secBindings, msg.secBindingsHint);
-
-    this.plugin.settings.bindings.forEach((binding, index) => {
-      this.renderBindingCard(containerEl, binding, index);
-    });
-
-    const bindingActions = containerEl.createDiv({ cls: "ess-action-bar" });
-    const addBindBtn = bindingActions.createEl("button", {
-      text: msg.addBinding,
-      cls: "ess-btn ess-btn-primary"
-    });
-    addBindBtn.addEventListener("click", async () => {
-      this.plugin.settings.bindings.push({
-        id: `btn-${Date.now()}`,
-        label: `${msg.customKeyPrefix} ${this.plugin.settings.bindings.length + 1}`,
-        key: "",
-        code: "",
-        action: "undo",
-        enabled: true
-      });
-      await this.plugin.saveSettings();
-      this.display();
-    });
-
-    const resetBindBtn = bindingActions.createEl("button", {
-      text: msg.resetBindings,
-      cls: "ess-btn"
-    });
-    resetBindBtn.addEventListener("click", async () => {
-      this.plugin.settings.bindings = getDefaultBindings();
-      await this.plugin.saveSettings();
-      new Notice(msg.resetBindingsNotice);
-      this.display();
-    });
-
-    // ===== Color Palette =====
-    this.renderSectionTitle(containerEl, msg.secColors, msg.secColorsHint);
-    const colorGroup = containerEl.createDiv({ cls: "ess-card-group" });
-
-    if (this.plugin.settings.colors.length === 0) {
-      colorGroup.createDiv({ text: msg.emptyColors, cls: "ess-empty-hint" });
-    } else {
-      this.plugin.settings.colors.forEach((preset, idx) => {
-        this.renderColorRow(colorGroup, preset, idx);
-      });
-    }
-
-    const colorActions = containerEl.createDiv({ cls: "ess-action-bar" });
-    const addColorBtn = colorActions.createEl("button", {
-      text: msg.addColor,
-      cls: "ess-btn ess-btn-primary"
-    });
-    addColorBtn.addEventListener("click", async () => {
-      this.plugin.settings.colors.push({ name: msg.defaultNewColorName, hex: "#9c36b5" });
-      await this.plugin.saveSettings();
-      this.display();
-    });
-
-    const resetColorBtn = colorActions.createEl("button", {
-      text: msg.resetColors,
-      cls: "ess-btn"
-    });
-    resetColorBtn.addEventListener("click", async () => {
-      this.plugin.settings.colors = getDefaultColors();
-      await this.plugin.saveSettings();
-      new Notice(msg.resetColorsNotice);
-      this.display();
-    });
-
-    // ===== Advanced & Inspector =====
-    this.renderSectionTitle(containerEl, msg.secAdvanced);
-    const advGroup = containerEl.createDiv({ cls: "ess-card-group" });
-
-    this.addGroupedSlider(
-      advGroup,
-      msg.oneshotDelayName,
-      msg.oneshotDelayDesc,
-      0,
-      1500,
-      100,
-      this.plugin.settings.oneshotReturnDelayMs,
-      "ms",
-      async (v) => {
-        this.plugin.settings.oneshotReturnDelayMs = v;
-        await this.plugin.saveSettings();
-      }
-    );
-
-    this.addGroupedSlider(
-      advGroup,
-      msg.debounceName,
-      msg.debounceDesc,
-      0,
-      300,
-      10,
-      this.plugin.settings.debounceMs,
-      "ms",
-      async (v) => {
-        this.plugin.settings.debounceMs = v;
-        await this.plugin.saveSettings();
-      }
-    );
-
-    this.addGroupedToggle(
-      advGroup,
-      msg.inspectorName,
-      msg.inspectorDesc,
-      false,
-      (on) => {
-        if (on) this.startInspector();
-        else this.stopInspector();
-      }
-    );
-
-    this.inspectorPreEl = advGroup.createEl("pre", {
-      cls: "ess-inspector-log is-hidden",
-      text: ""
-    });
+    ];
   }
 
-  private renderSectionTitle(parentEl: HTMLElement, title: string, hint?: string): void {
-    const row = parentEl.createDiv({ cls: "ess-section-head" });
-    row.createSpan({ text: title, cls: "ess-section-title" });
-    if (hint) {
-      row.createSpan({ text: hint, cls: "ess-section-hint" });
-    }
+  private async persistAndRefresh(): Promise<void> {
+    await this.plugin.saveSettings();
+    this.update();
   }
 
-  private addGroupedToggle(
-    groupEl: HTMLElement,
-    name: string,
-    desc: string,
-    value: boolean,
-    onChange: (value: boolean) => void | Promise<void>
-  ): void {
-    const row = groupEl.createDiv({ cls: "ess-group-row" });
-    const s = new Setting(row).setName(name).setDesc(desc);
-    s.addToggle((toggle) => toggle.setValue(value).onChange(onChange));
-  }
-
-  private addGroupedSlider(
-    groupEl: HTMLElement,
-    name: string,
-    desc: string,
-    min: number,
-    max: number,
-    step: number,
-    value: number,
-    unit: string,
-    onChange: (value: number) => void | Promise<void>
-  ): void {
-    const row = groupEl.createDiv({ cls: "ess-group-row ess-slider-row" });
-    const top = row.createDiv({ cls: "ess-slider-top" });
-    const info = top.createDiv({ cls: "ess-slider-info" });
-    info.createDiv({ text: name, cls: "ess-row-title" });
-    info.createDiv({ text: desc, cls: "ess-row-desc" });
-    const badge = top.createSpan({ text: `${value} ${unit}`, cls: "ess-value-pill" });
-
-    const input = row.createEl("input", {
-      cls: "slider ess-range",
-      attr: {
-        type: "range",
-        min: String(min),
-        max: String(max),
-        step: String(step),
-        value: String(value)
-      }
-    });
-    input.addEventListener("input", async () => {
-      const v = Number(input.value);
-      badge.textContent = `${v} ${unit}`;
-      await onChange(v);
-    });
-  }
-
-  private renderBindingCard(
-    parentEl: HTMLElement,
-    binding: KeyBindingItem,
-    index: number
-  ): void {
+  private renderBindingRow(setting: Setting, binding: KeyBindingItem, index: number): void {
     const msg = t();
-    const card = parentEl.createDiv({
-      cls: `ess-binding-card ${binding.enabled ? "" : "is-disabled"}`
-    });
+    setting.settingEl.empty();
+    setting.settingEl.addClass("ess-custom-item");
+    setting.settingEl.toggleClass("is-disabled", !binding.enabled);
 
+    const card = setting.settingEl.createDiv({ cls: "ess-binding-inner" });
+
+    // Row 1: index badge + editable name + toggle + delete
     const topRow = card.createDiv({ cls: "ess-bind-top" });
     topRow.createSpan({ text: `${index + 1}`, cls: "ess-index-badge" });
 
@@ -288,31 +259,39 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
       cls: "ess-bind-name-input",
       attr: { type: "text", placeholder: msg.keyNamePlaceholder, value: binding.label }
     });
-    nameInput.addEventListener("change", async () => {
+    nameInput.addEventListener("change", () => {
       binding.label = nameInput.value.trim() || `${msg.keyFallbackPrefix} #${index + 1}`;
-      await this.plugin.saveSettings();
+      void this.plugin.saveSettings();
     });
 
     const toggleWrap = topRow.createDiv({ cls: "ess-inline-toggle" });
-    new Setting(toggleWrap).addToggle((toggle) =>
-      toggle.setValue(binding.enabled).onChange(async (v) => {
-        binding.enabled = v;
-        card.toggleClass("is-disabled", !v);
-        await this.plugin.saveSettings();
-      })
-    );
+    const checkbox = toggleWrap.createEl("input", {
+      attr: { type: "checkbox" }
+    });
+    checkbox.checked = binding.enabled;
+    const toggleContainer = toggleWrap.createDiv({
+      cls: `checkbox-container ${binding.enabled ? "is-enabled" : ""}`
+    });
+    toggleContainer.appendChild(checkbox);
+    toggleContainer.addEventListener("click", () => {
+      binding.enabled = !binding.enabled;
+      checkbox.checked = binding.enabled;
+      toggleContainer.toggleClass("is-enabled", binding.enabled);
+      setting.settingEl.toggleClass("is-disabled", !binding.enabled);
+      void this.plugin.saveSettings();
+    });
 
     const delBtn = topRow.createEl("button", {
       cls: "clickable-icon ess-icon-btn is-danger",
       attr: { "aria-label": msg.deleteBindingAria, title: msg.deleteBindingAria }
     });
     setIcon(delBtn, "trash-2");
-    delBtn.addEventListener("click", async () => {
+    delBtn.addEventListener("click", () => {
       this.plugin.settings.bindings.splice(index, 1);
-      await this.plugin.saveSettings();
-      this.display();
+      void this.persistAndRefresh();
     });
 
+    // Row 2: Trigger key + Record button
     const keyRow = card.createDiv({ cls: "ess-bind-field" });
     keyRow.createSpan({ text: msg.fieldTriggerKey, cls: "ess-field-label" });
 
@@ -331,13 +310,13 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
     recBtn.addEventListener("click", () => {
       if (this.recordingBindingId === binding.id) {
         this.stopRecording();
-        this.display();
       } else {
         this.startRecording(binding);
-        this.display();
       }
+      this.update();
     });
 
+    // Row 3: Action dropdown
     const actionRow = card.createDiv({ cls: "ess-bind-field" });
     actionRow.createSpan({ text: msg.fieldAction, cls: "ess-field-label" });
 
@@ -346,20 +325,22 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
       const opt = select.createEl("option", { value: act, text: msg.actions[act] });
       if (act === binding.action) opt.selected = true;
     });
-    select.addEventListener("change", async () => {
+    select.addEventListener("change", () => {
       binding.action = select.value as StylusAction;
-      await this.plugin.saveSettings();
+      void this.plugin.saveSettings();
     });
   }
 
   private renderColorRow(
-    groupEl: HTMLElement,
+    setting: Setting,
     preset: { name: string; hex: string },
     idx: number
   ): void {
     const msg = t();
-    const row = groupEl.createDiv({ cls: "ess-group-row ess-color-row" });
+    setting.settingEl.empty();
+    setting.settingEl.addClass("ess-custom-item");
 
+    const row = setting.settingEl.createDiv({ cls: "ess-color-row" });
     row.createSpan({ text: `${idx + 1}`, cls: "ess-color-idx" });
 
     const swatchWrap = row.createEl("label", {
@@ -380,16 +361,16 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
 
     const hexTag = row.createSpan({ text: preset.hex.toLowerCase(), cls: "ess-hex-tag" });
 
-    colorInput.addEventListener("input", async () => {
+    colorInput.addEventListener("input", () => {
       preset.hex = colorInput.value;
       swatchWrap.style.backgroundColor = preset.hex;
       hexTag.textContent = preset.hex.toLowerCase();
-      await this.plugin.saveSettings();
+      void this.plugin.saveSettings();
     });
 
-    nameInput.addEventListener("change", async () => {
+    nameInput.addEventListener("change", () => {
       preset.name = nameInput.value.trim() || preset.hex;
-      await this.plugin.saveSettings();
+      void this.plugin.saveSettings();
     });
 
     const ops = row.createDiv({ cls: "ess-color-ops" });
@@ -400,12 +381,11 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
     });
     setIcon(upBtn, "chevron-up");
     upBtn.disabled = idx === 0;
-    upBtn.addEventListener("click", async () => {
+    upBtn.addEventListener("click", () => {
       if (idx === 0) return;
       const list = this.plugin.settings.colors;
       [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
-      await this.plugin.saveSettings();
-      this.display();
+      void this.persistAndRefresh();
     });
 
     const downBtn = ops.createEl("button", {
@@ -414,12 +394,11 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
     });
     setIcon(downBtn, "chevron-down");
     downBtn.disabled = idx === this.plugin.settings.colors.length - 1;
-    downBtn.addEventListener("click", async () => {
+    downBtn.addEventListener("click", () => {
       const list = this.plugin.settings.colors;
       if (idx >= list.length - 1) return;
       [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]];
-      await this.plugin.saveSettings();
-      this.display();
+      void this.persistAndRefresh();
     });
 
     const delBtn = ops.createEl("button", {
@@ -427,33 +406,49 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
       attr: { "aria-label": msg.deleteColor, title: msg.deleteColor }
     });
     setIcon(delBtn, "trash-2");
-    delBtn.addEventListener("click", async () => {
+    delBtn.addEventListener("click", () => {
       this.plugin.settings.colors.splice(idx, 1);
-      await this.plugin.saveSettings();
-      this.display();
+      void this.persistAndRefresh();
     });
+  }
+
+  private renderInspectorRow(setting: Setting): void {
+    const msg = t();
+    setting.setName(msg.inspectorName).setDesc(msg.inspectorDesc);
+    setting.addToggle((toggle) =>
+      toggle.setValue(this.inspectorActive).onChange((on) => {
+        if (on) this.startInspector();
+        else this.stopInspector();
+      })
+    );
+
+    const logBox = setting.settingEl.createEl("pre", {
+      cls: `ess-inspector-log ${this.inspectorActive ? "" : "is-hidden"}`,
+      text: this.inspectorActive ? this.inspectorLogs.join("\n") : ""
+    });
+    this.inspectorPreEl = logBox;
+    setting.settingEl.addClass("ess-inspector-item");
   }
 
   private startRecording(binding: KeyBindingItem): void {
     this.stopRecording();
     this.recordingBindingId = binding.id;
 
-    this.recordHandler = async (e: KeyboardEvent) => {
+    this.recordHandler = (e: KeyboardEvent) => {
       e.preventDefault();
       e.stopPropagation();
 
       if (e.key === "Escape") {
         this.stopRecording();
-        this.display();
+        this.update();
         return;
       }
 
       binding.key = e.key;
       binding.code = e.code;
       this.stopRecording();
-      await this.plugin.saveSettings();
       new Notice(t().recordedNotice(binding.key || binding.code));
-      this.display();
+      void this.persistAndRefresh();
     };
 
     window.addEventListener("keydown", this.recordHandler, true);
@@ -471,16 +466,14 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
     this.stopInspector();
     this.inspectorActive = true;
     this.inspectorLogs = [t().inspectorWaiting];
-    if (this.inspectorPreEl) {
-      this.inspectorPreEl.removeClass("is-hidden");
-    }
+    this.inspectorPreEl?.removeClass("is-hidden");
     this.renderInspector();
 
     this.inspectorHandler = (e: KeyboardEvent) => {
       e.preventDefault();
       e.stopPropagation();
       const time = new Date().toLocaleTimeString();
-      const line = `[${time}] key="${e.key}"  code="${e.code}"  keyCode=${e.keyCode}`;
+      const line = `[${time}] key="${e.key}"  code="${e.code}"`;
       this.inspectorLogs.unshift(line);
       if (this.inspectorLogs.length > 8) {
         this.inspectorLogs.pop();
@@ -497,9 +490,7 @@ export class StylusShortcutsSettingTab extends PluginSettingTab {
       this.inspectorHandler = null;
     }
     this.inspectorActive = false;
-    if (this.inspectorPreEl) {
-      this.inspectorPreEl.addClass("is-hidden");
-    }
+    this.inspectorPreEl?.addClass("is-hidden");
   }
 
   private renderInspector(): void {

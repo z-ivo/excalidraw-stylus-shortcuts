@@ -12,7 +12,6 @@
   gap: 8px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: var(--background-primary);
   background: color-mix(in srgb, var(--background-primary) 88%, transparent);
   color: var(--text-normal);
   border: 1px solid var(--background-modifier-border);
@@ -28,7 +27,6 @@
 }
 
 .theme-dark .ess-hud {
-  background: var(--background-secondary);
   background: color-mix(in srgb, var(--background-secondary) 88%, transparent);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.38);
 }
@@ -55,128 +53,31 @@
 }
 
 /* =========================================================
-   Settings Page — Clean Native-Aligned Card System
+   Native Declarative SettingGroup Custom Rows
    ========================================================= */
-.ess-settings {
-  padding-bottom: 36px;
+.ess-native-group .setting-item.ess-custom-item {
+  display: block;
+  padding: 10px 14px;
 }
 
-.ess-settings .ess-header {
-  padding: 4px 2px 14px;
-  margin-bottom: 6px;
-}
-
-.ess-settings .ess-header-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-normal);
-  line-height: 1.35;
-}
-
-.ess-settings .ess-header-sub {
-  margin-top: 4px;
-  font-size: 12.5px;
-  color: var(--text-muted);
-  line-height: 1.45;
-}
-
-/* Section headers */
-.ess-settings .ess-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 16px 4px 8px;
-}
-
-.ess-settings .ess-section-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
-  letter-spacing: 0.3px;
-}
-
-.ess-settings .ess-section-hint {
-  font-size: 11.5px;
-  color: var(--text-faint);
-}
-
-/* Unified grouped card (eliminates double-nested cards on mobile/tablet) */
-.ess-settings .ess-card-group {
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 14px;
-  overflow: hidden;
-  margin-bottom: 10px;
-}
-
-.ess-settings .ess-group-row {
-  padding: 11px 14px;
-}
-
-.ess-settings .ess-group-row + .ess-group-row {
-  border-top: 1px solid var(--background-modifier-border);
-}
-
-/* Neutralize Obsidian mobile's per-setting-item outer card inside our groups */
-.ess-settings .ess-group-row .setting-item,
-.ess-settings .ess-inline-toggle .setting-item {
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  min-height: 0 !important;
-}
-
-.ess-settings .ess-group-row .setting-item-info {
-  padding-right: 12px;
-}
-
-.ess-settings .ess-group-row .setting-item-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-normal);
-}
-
-.ess-settings .ess-group-row .setting-item-description {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 2px;
-  line-height: 1.4;
-}
-
-.ess-settings .ess-group-row .setting-item-control {
-  padding: 0 !important;
-  margin: 0 !important;
-  justify-content: flex-end;
-  flex-shrink: 0;
-}
-
-/* ===== Key Binding Card ===== */
-.ess-settings .ess-binding-card {
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 14px;
-  padding: 12px 14px;
-  margin-bottom: 10px;
-  transition: opacity 0.15s ease;
-}
-
-.ess-settings .ess-binding-card.is-disabled {
+.ess-native-group .setting-item.ess-custom-item.is-disabled {
   opacity: 0.58;
 }
 
-.ess-settings .ess-bind-top {
+/* ===== Key Binding Row ===== */
+.ess-binding-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ess-bind-top {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--background-modifier-border);
 }
 
-.ess-settings .ess-index-badge {
+.ess-index-badge {
   width: 22px;
   height: 22px;
   border-radius: 7px;
@@ -190,7 +91,7 @@
   flex-shrink: 0;
 }
 
-.ess-settings .ess-bind-name-input {
+.ess-bind-name-input {
   flex: 1;
   min-width: 0;
   height: 32px;
@@ -203,37 +104,32 @@
   font-weight: 500;
 }
 
-.ess-settings .ess-bind-name-input:focus {
+.ess-bind-name-input:focus {
   border-color: var(--interactive-accent);
   background: var(--background-primary);
 }
 
-.ess-settings .ess-inline-toggle {
+.ess-inline-toggle {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
 }
 
-.ess-settings .ess-inline-toggle .setting-item-info {
-  display: none;
-}
-
-.ess-settings .ess-bind-field {
+.ess-bind-field {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 10px;
 }
 
-.ess-settings .ess-field-label {
+.ess-field-label {
   font-size: 13px;
   color: var(--text-muted);
   flex-shrink: 0;
   min-width: 58px;
 }
 
-.ess-settings .ess-key-right {
+.ess-key-right {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -242,7 +138,7 @@
   min-width: 0;
 }
 
-.ess-settings .ess-key-chip {
+.ess-key-chip {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
@@ -253,18 +149,18 @@
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-normal);
-  max-width: 140px;
+  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ess-settings .ess-key-chip.is-empty {
+.ess-key-chip.is-empty {
   color: var(--text-faint);
   font-weight: 400;
 }
 
-.ess-settings .ess-action-select {
+.ess-action-select {
   flex: 1;
   min-width: 0;
   max-width: 100%;
@@ -275,14 +171,17 @@
 }
 
 /* ===== Compact Color Palette Row ===== */
-.ess-settings .ess-color-row {
+.ess-colors-group .setting-item.ess-custom-item {
+  padding: 8px 12px;
+}
+
+.ess-color-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 12px;
 }
 
-.ess-settings .ess-color-idx {
+.ess-color-idx {
   width: 16px;
   text-align: center;
   font-size: 12px;
@@ -291,7 +190,7 @@
   flex-shrink: 0;
 }
 
-.ess-settings .ess-swatch-wrap {
+.ess-swatch-wrap {
   position: relative;
   width: 26px;
   height: 26px;
@@ -303,7 +202,7 @@
   overflow: hidden;
 }
 
-.ess-settings .ess-swatch-input {
+.ess-swatch-input {
   position: absolute;
   inset: -6px;
   width: 40px;
@@ -314,9 +213,9 @@
   border: none;
 }
 
-.ess-settings .ess-color-name-input {
+.ess-color-name-input {
   flex: 1;
-  min-width: 60px;
+  min-width: 56px;
   height: 30px;
   padding: 3px 9px;
   border-radius: 7px;
@@ -326,97 +225,36 @@
   font-size: 13px;
 }
 
-.ess-settings .ess-color-name-input:focus {
+.ess-color-name-input:focus {
   border-color: var(--interactive-accent);
   background: var(--background-primary);
 }
 
-.ess-settings .ess-hex-tag {
+.ess-hex-tag {
   font-family: var(--font-monospace);
   font-size: 11.5px;
   color: var(--text-muted);
   flex-shrink: 0;
-  min-width: 58px;
+  min-width: 56px;
   text-align: right;
 }
 
-.ess-settings .ess-color-ops {
+.ess-color-ops {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
 }
 
-/* ===== Sliders ===== */
-.ess-settings .ess-slider-row {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.ess-settings .ess-slider-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.ess-settings .ess-slider-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.ess-settings .ess-row-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-normal);
-}
-
-.ess-settings .ess-row-desc {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 2px;
-  line-height: 1.4;
-}
-
-.ess-settings .ess-value-pill {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--background-secondary);
-  border: 1px solid var(--background-modifier-border);
-  font-family: var(--font-monospace);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-normal);
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.ess-settings .ess-range {
-  width: 100%;
-  margin: 0;
-}
-
-/* ===== Buttons & Action Bars ===== */
-.ess-settings .ess-action-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 6px 0 8px;
-}
-
-.ess-settings .ess-action-bar .ess-btn {
-  flex: 1;
-}
-
-.ess-settings .ess-btn {
-  height: 34px;
-  padding: 0 12px;
-  border-radius: 9px;
+/* ===== Buttons ===== */
+.ess-native-group .ess-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
   border: 1px solid var(--background-modifier-border);
   background: var(--background-primary);
   color: var(--text-normal);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
   display: inline-flex;
@@ -425,57 +263,44 @@
   white-space: nowrap;
 }
 
-.ess-settings .ess-btn-primary {
-  background: var(--interactive-accent);
-  border-color: var(--interactive-accent);
-  color: var(--text-on-accent);
-}
-
-.ess-settings .ess-btn-sm {
-  height: 30px;
-  padding: 0 10px;
-  font-size: 12.5px;
-  border-radius: 7px;
-}
-
-.ess-settings .ess-btn-recording {
+.ess-native-group .ess-btn.ess-btn-recording {
   background: var(--text-error);
   border-color: var(--text-error);
   color: #ffffff;
 }
 
-.ess-settings .ess-icon-btn {
+body .ess-native-group button.clickable-icon.ess-icon-btn {
   width: 30px;
   height: 30px;
   min-width: 30px;
-  padding: 0 !important;
-  border: none !important;
+  padding: 0;
+  border: none;
   border-radius: 7px;
-  background: transparent !important;
-  color: var(--text-muted) !important;
+  background: transparent;
+  color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: none !important;
+  box-shadow: none;
   flex-shrink: 0;
 }
 
-.ess-settings .ess-icon-btn:hover:not(:disabled) {
-  background: var(--background-modifier-hover) !important;
-  color: var(--text-normal) !important;
+body .ess-native-group button.clickable-icon.ess-icon-btn:hover:not(:disabled) {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
 }
 
-.ess-settings .ess-icon-btn.is-danger:hover:not(:disabled) {
-  color: var(--text-error) !important;
+body .ess-native-group button.clickable-icon.ess-icon-btn.is-danger:hover:not(:disabled) {
+  color: var(--text-error);
 }
 
-.ess-settings .ess-icon-btn:disabled {
-  opacity: 0.25 !important;
+body .ess-native-group button.clickable-icon.ess-icon-btn:disabled {
+  opacity: 0.25;
   cursor: default;
 }
 
-.ess-settings .ess-icon-btn svg {
+body .ess-native-group button.clickable-icon.ess-icon-btn svg {
   width: 16px;
   height: 16px;
   display: block;
@@ -483,8 +308,13 @@
 }
 
 /* ===== Inspector Log ===== */
-.ess-settings .ess-inspector-log {
-  margin: 0 12px 12px;
+.ess-native-group .setting-item.ess-inspector-item {
+  flex-wrap: wrap;
+}
+
+.ess-native-group .ess-inspector-log {
+  flex-basis: 100%;
+  margin: 10px 0 0;
   padding: 10px 12px;
   border-radius: 9px;
   background: var(--background-secondary);
@@ -497,13 +327,6 @@
   user-select: text;
 }
 
-.ess-settings .ess-inspector-log.is-hidden {
+.ess-native-group .ess-inspector-log.is-hidden {
   display: none;
-}
-
-.ess-settings .ess-empty-hint {
-  padding: 16px;
-  text-align: center;
-  font-size: 12.5px;
-  color: var(--text-muted);
 }
