@@ -1,0 +1,16 @@
+{
+  "name": "excalidraw-stylus-shortcuts",
+  "version": "1.0.0",
+  "description": "Standalone Obsidian plugin to customize stylus side buttons in Excalidraw",
+  "main": "main.js",
+  "scripts": {
+    "build": "node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "typecheck": "tsc -noEmit -skipLibCheck"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "obsidian": "latest",
+    "typescript": "^5.7.0"
+  }
+}

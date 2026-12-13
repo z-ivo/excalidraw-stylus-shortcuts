@@ -1,0 +1,10 @@
+{
+  "id": "excalidraw-stylus-shortcuts",
+  "name": "Excalidraw Stylus Shortcuts",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Customize stylus side buttons (such as Xiaomi Smart Pen) in Excalidraw without modifying Excalidraw itself.",
+  "author": "Ivo Zheng",
+  "authorUrl": "https://github.com/z-ivo",
+  "isDesktopOnly": false
+}

@@ -1,0 +1,509 @@
+/* =========================================================
+   Floating non-blocking HUD pill inside Excalidraw view
+   ========================================================= */
+.ess-hud {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--background-primary);
+  background: color-mix(in srgb, var(--background-primary) 88%, transparent);
+  color: var(--text-normal);
+  border: 1px solid var(--background-modifier-border);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.theme-dark .ess-hud {
+  background: var(--background-secondary);
+  background: color-mix(in srgb, var(--background-secondary) 88%, transparent);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.38);
+}
+
+.ess-hud.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.ess-hud-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.16);
+  flex-shrink: 0;
+}
+
+.theme-dark .ess-hud-dot {
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.ess-hud-text {
+  white-space: nowrap;
+}
+
+/* =========================================================
+   Settings Page — Clean Native-Aligned Card System
+   ========================================================= */
+.ess-settings {
+  padding-bottom: 36px;
+}
+
+.ess-settings .ess-header {
+  padding: 4px 2px 14px;
+  margin-bottom: 6px;
+}
+
+.ess-settings .ess-header-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-normal);
+  line-height: 1.35;
+}
+
+.ess-settings .ess-header-sub {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* Section headers */
+.ess-settings .ess-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 4px 8px;
+}
+
+.ess-settings .ess-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.3px;
+}
+
+.ess-settings .ess-section-hint {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+/* Unified grouped card (eliminates double-nested cards on mobile/tablet) */
+.ess-settings .ess-card-group {
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.ess-settings .ess-group-row {
+  padding: 11px 14px;
+}
+
+.ess-settings .ess-group-row + .ess-group-row {
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+/* Neutralize Obsidian mobile's per-setting-item outer card inside our groups */
+.ess-settings .ess-group-row .setting-item,
+.ess-settings .ess-inline-toggle .setting-item {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+}
+
+.ess-settings .ess-group-row .setting-item-info {
+  padding-right: 12px;
+}
+
+.ess-settings .ess-group-row .setting-item-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-normal);
+}
+
+.ess-settings .ess-group-row .setting-item-description {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.ess-settings .ess-group-row .setting-item-control {
+  padding: 0 !important;
+  margin: 0 !important;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+/* ===== Key Binding Card ===== */
+.ess-settings .ess-binding-card {
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  transition: opacity 0.15s ease;
+}
+
+.ess-settings .ess-binding-card.is-disabled {
+  opacity: 0.58;
+}
+
+.ess-settings .ess-bind-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.ess-settings .ess-index-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ess-settings .ess-bind-name-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.ess-settings .ess-bind-name-input:focus {
+  border-color: var(--interactive-accent);
+  background: var(--background-primary);
+}
+
+.ess-settings .ess-inline-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ess-settings .ess-inline-toggle .setting-item-info {
+  display: none;
+}
+
+.ess-settings .ess-bind-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.ess-settings .ess-field-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  min-width: 58px;
+}
+
+.ess-settings .ess-key-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ess-settings .ess-key-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  font-family: var(--font-monospace);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-normal);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ess-settings .ess-key-chip.is-empty {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+.ess-settings .ess-action-select {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  height: 34px;
+  padding: 0 28px 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* ===== Compact Color Palette Row ===== */
+.ess-settings .ess-color-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+}
+
+.ess-settings .ess-color-idx {
+  width: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-faint);
+  font-family: var(--font-monospace);
+  flex-shrink: 0;
+}
+
+.ess-settings .ess-swatch-wrap {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--background-modifier-border);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.ess-settings .ess-swatch-input {
+  position: absolute;
+  inset: -6px;
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+  cursor: pointer;
+  padding: 0;
+  border: none;
+}
+
+.ess-settings .ess-color-name-input {
+  flex: 1;
+  min-width: 60px;
+  height: 30px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 13px;
+}
+
+.ess-settings .ess-color-name-input:focus {
+  border-color: var(--interactive-accent);
+  background: var(--background-primary);
+}
+
+.ess-settings .ess-hex-tag {
+  font-family: var(--font-monospace);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  min-width: 58px;
+  text-align: right;
+}
+
+.ess-settings .ess-color-ops {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* ===== Sliders ===== */
+.ess-settings .ess-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ess-settings .ess-slider-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ess-settings .ess-slider-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ess-settings .ess-row-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-normal);
+}
+
+.ess-settings .ess-row-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.ess-settings .ess-value-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  font-family: var(--font-monospace);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-normal);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ess-settings .ess-range {
+  width: 100%;
+  margin: 0;
+}
+
+/* ===== Buttons & Action Bars ===== */
+.ess-settings .ess-action-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 8px;
+}
+
+.ess-settings .ess-action-bar .ess-btn {
+  flex: 1;
+}
+
+.ess-settings .ess-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.ess-settings .ess-btn-primary {
+  background: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.ess-settings .ess-btn-sm {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  border-radius: 7px;
+}
+
+.ess-settings .ess-btn-recording {
+  background: var(--text-error);
+  border-color: var(--text-error);
+  color: #ffffff;
+}
+
+.ess-settings .ess-icon-btn {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 7px;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none !important;
+  flex-shrink: 0;
+}
+
+.ess-settings .ess-icon-btn:hover:not(:disabled) {
+  background: var(--background-modifier-hover) !important;
+  color: var(--text-normal) !important;
+}
+
+.ess-settings .ess-icon-btn.is-danger:hover:not(:disabled) {
+  color: var(--text-error) !important;
+}
+
+.ess-settings .ess-icon-btn:disabled {
+  opacity: 0.25 !important;
+  cursor: default;
+}
+
+.ess-settings .ess-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  stroke: currentColor;
+}
+
+/* ===== Inspector Log ===== */
+.ess-settings .ess-inspector-log {
+  margin: 0 12px 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  font-family: var(--font-monospace);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text-normal);
+  overflow-x: auto;
+  user-select: text;
+}
+
+.ess-settings .ess-inspector-log.is-hidden {
+  display: none;
+}
+
+.ess-settings .ess-empty-hint {
+  padding: 16px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
